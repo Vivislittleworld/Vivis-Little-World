@@ -243,6 +243,142 @@ document.getElementById('date').textContent=new Date().toLocaleDateString('en-US
 document.getElementById('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')addTask()});
 document.getElementById('eventName').addEventListener('keydown',e=>{if(e.key==='Enter')addEvent()});
 render();renderEvents();
+</script> 
+  
+<script>
+(function(){
+const habitKey='vivi_habit_history_2027';
+const habits=[
+{id:'wellbutrin',label:'Morning Wellbutrin',group:'Morning routine',emoji:'🌷'},
+{id:'sertraline',label:'Nighttime Sertraline',group:'Evening routine',emoji:'🌙'},
+{id:'amSkin',label:'AM skincare',group:'Beauty & self-care',emoji:'🧴'},
+{id:'pmSkin',label:'PM skincare',group:'Beauty & self-care',emoji:'🧴'},
+{id:'spf',label:'Sunscreen',group:'Beauty & self-care',emoji:'☀️'},
+{id:'gym',label:'Gym / strength training',group:'Movement',emoji:'🩰'},
+{id:'movement',label:'Extra movement or walking',group:'Movement',emoji:'🚶‍♀️'},
+{id:'water',label:'Stay hydrated',group:'Nutrition',emoji:'💧'},
+{id:'nutrition',label:'Nourishing meals & protein',group:'Nutrition',emoji:'🍓'},
+{id:'journal',label:'Journal or gratitude',group:'Mind & happiness',emoji:'📖'},
+{id:'winddown',label:'Wind-down routine',group:'Rest',emoji:'🌙'}
+];
+let history={};
+try{history=JSON.parse(localStorage.getItem(habitKey)||'{}')}catch(e){}
+function localDate(){
+const d=new Date();
+return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+let selectedDate=localDate();
+function record(){
+if(!history[selectedDate])history[selectedDate]={checks:{},mood:'',anxiety:''};
+return history[selectedDate];
+}
+function save(){
+localStorage.setItem(habitKey,JSON.stringify(history));
+}
+const nav=document.querySelector('nav');
+const button=document.createElement('button');
+button.textContent='Habits';
+button.onclick=()=>showPage('habits',button);
+nav.appendChild(button);
+const section=document.createElement('section');
+section.id='habits';
+section.innerHTML=`
+<div class="card welcome">
+<h2>My Daily Rituals 🎀</h2>
+<p>A little consistency creates a beautiful life.</p>
+</div>
+<div class="card">
+<h3>Choose a day ♡</h3>
+<input type="date" id="habitDate">
+<p class="small">Your past check-ins stay saved when you move to another date.</p>
+</div>
+<div class="card">
+<h3>Today's progress ✨</h3>
+<h2 id="habitPercent">0%</h2>
+<div class="progress"><div id="habitBar"></div></div>
+<p class="small" id="habitCount"></p>
+</div>
+<div id="habitGroups"></div>
+<div class="card">
+<h3>How am I feeling today? 💗</h3>
+<label>Mood</label>
+<select id="habitMood">
+<option value="">Choose your mood</option>
+<option>Very happy</option><option>Good</option>
+<option>Okay</option><option>Low</option><option>Sad</option>
+</select>
+<label>Anxiety level</label>
+<select id="habitAnxiety">
+<option value="">Choose a level</option>
+<option>Very calm</option><option>Mild</option>
+<option>Moderate</option><option>High</option><option>Very high</option>
+</select>
+<p class="small">A gentle check-in, not a judgment. Every feeling is valid.</p>
+</div>
+<div class="card">
+<p>♡ Small steps count. You don't have to do everything perfectly.</p>
+</div>`;
+document.querySelector('main').insertBefore(section,document.querySelector('footer'));
+const dateInput=section.querySelector('#habitDate');
+dateInput.value=selectedDate;
+dateInput.max=localDate();
+dateInput.addEventListener('change',()=>{
+if(!dateInput.value||dateInput.value>localDate()){
+dateInput.value=selectedDate;return;
+}
+selectedDate=dateInput.value;
+render();
+});
+function render(){
+const day=record();
+const groups={};
+habits.forEach(h=>{
+if(!groups[h.group])groups[h.group]=[];
+groups[h.group].push(h);
+});
+const container=section.querySelector('#habitGroups');
+container.innerHTML='';
+Object.entries(groups).forEach(([name,items])=>{
+const card=document.createElement('div');
+card.className='card';
+const heading=document.createElement('h3');
+heading.textContent=name;
+card.appendChild(heading);
+items.forEach(h=>{
+const row=document.createElement('div');
+row.className='task'+(day.checks[h.id]?' done':'');
+const check=document.createElement('input');
+check.type='checkbox';
+check.checked=!!day.checks[h.id];
+check.addEventListener('change',()=>{
+day.checks[h.id]=check.checked;
+save();render();
+});
+const label=document.createElement('span');
+label.textContent=h.emoji+' '+h.label;
+row.append(check,label);
+card.appendChild(row);
+});
+container.appendChild(card);
+});
+const total=habits.length;
+const done=habits.filter(h=>day.checks[h.id]).length;
+const percent=Math.round(done/total*100);
+section.querySelector('#habitPercent').textContent=percent+'%';
+section.querySelector('#habitBar').style.width=percent+'%';
+section.querySelector('#habitCount').textContent=done+' of '+total+' habits completed';
+section.querySelector('#habitMood').value=day.mood||'';
+section.querySelector('#habitAnxiety').value=day.anxiety||'';
+}
+section.querySelector('#habitMood').addEventListener('change',e=>{
+record().mood=e.target.value;save();
+});
+section.querySelector('#habitAnxiety').addEventListener('change',e=>{
+record().anxiety=e.target.value;save();
+});
+render();
+})();
 </script>
+
 </body>
 </html>
