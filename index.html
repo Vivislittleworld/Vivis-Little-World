@@ -318,7 +318,7 @@ section.innerHTML=`
 <div class="card">
 <p>♡ Small steps count. You don't have to do everything perfectly.</p>
 </div>`;
-document.querySelector('main').insertBefore(section,document.querySelector('footer'));
+document.querySelector('main').appendChild(section);
 const dateInput=section.querySelector('#habitDate');
 dateInput.value=selectedDate;
 dateInput.max=localDate();
