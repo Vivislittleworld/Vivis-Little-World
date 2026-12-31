@@ -379,6 +379,84 @@ record().anxiety=e.target.value;save();
 render();
 })();
 </script>
+  
+<script>
+(function(){
+  const history = JSON.parse(localStorage.getItem('vivi_habit_history_2027') || '{}');
+  const habits = [
+    'Morning Wellbutrin',
+    'Nighttime Sertraline',
+    'AM skincare',
+    'PM skincare',
+    'Sunscreen',
+    'Gym / strength training',
+    'Extra movement/walking',
+    'Stay hydrated',
+    'Nourishing meals & protein',
+    'Journal or gratitude',
+    'Wind-down routine'
+  ];
+
+  const panel = document.createElement('section');
+  panel.id = 'weeklyHabitProgress';
+  panel.className = 'card';
+  panel.style.display = 'none';
+  panel.innerHTML = `
+    <h2>My Weekly Habit Progress 🎀</h2>
+    <p>Your consistency, one day at a time.</p>
+    <div id="weeklyHabitDays"></div>
+    <h3 id="weeklyHabitAverage"></h3>
+  `;
+  document.querySelector('main').appendChild(panel);
+
+  function showWeeklyProgress(){
+    const today = new Date();
+    const monday = new Date(today);
+    monday.setDate(today.getDate() - ((today.getDay()+6)%7));
+    let total = 0;
+    let possible = 0;
+    const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    const container = panel.querySelector('#weeklyHabitDays');
+    container.innerHTML = '';
+
+    days.forEach((name,i)=>{
+      const date = new Date(monday);
+      date.setDate(monday.getDate()+i);
+      const key = date.toLocaleDateString('en-CA');
+      const checks = history[key]?.checks || {};
+      const completed = Object.values(checks).filter(Boolean).length;
+      const percent = Math.round(completed/habits.length*100);
+      total += completed;
+      possible += habits.length;
+
+      const card = document.createElement('div');
+      card.style.margin = '12px 0';
+      card.innerHTML = `
+        <div style="display:flex;justify-content:space-between">
+          <strong>${name}</strong><span>${percent}%</span>
+        </div>
+        <div style="height:10px;background:#fce4ef;border-radius:20px;overflow:hidden">
+          <div style="height:100%;width:${percent}%;background:#e98bb5;border-radius:20px"></div>
+        </div>`;
+      container.appendChild(card);
+    });
+
+    panel.querySelector('#weeklyHabitAverage').textContent =
+      'Weekly consistency: '+Math.round(total/possible*100)+'%';
+  }
+
+  const nav = document.querySelector('nav');
+  const button = document.createElement('button');
+  button.textContent = 'Weekly Progress';
+  button.onclick = ()=>{
+    document.querySelectorAll('main > section').forEach(s=>s.style.display='none');
+    panel.style.display='block';
+    showWeeklyProgress();
+    window.scrollTo(0,0);
+  };
+  nav.appendChild(button);
+})();
+</script>
 
 </body>
 </html>
